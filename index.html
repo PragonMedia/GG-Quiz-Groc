@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en_US">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+    <meta http-equiv="Content-Type" content="text/html;charset=UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Golden Health Incentive</title>
+    <link rel="shortcut icon" href="data:" type="image/x-icon" />
+
+    <script>
+      (async () => {
+        // helpers
+        function pushParams(params) {
+          const u = new URL(location.href);
+          for (const [k, v] of Object.entries(params)) {
+            if (v != null && v !== "") u.searchParams.set(k, v);
+          }
+          history.replaceState({}, "", u.toString());
+        }
+
+        // fire clickid request
+        const clickReq = fetch("./clickid.php", {
+          method: "POST",
+          credentials: "include",
+        })
+          .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+          .catch(() => null);
+
+        const clickRes = await clickReq;
+
+        const updates = {};
+
+        // clickid
+        console.log("ClickID Response:", clickRes);
+        if (clickRes && clickRes.ok && clickRes.clickid) {
+          localStorage.setItem("rt_clickid", clickRes.clickid);
+          updates.clickid = clickRes.clickid;
+          console.log("ClickID added to URL:", clickRes.clickid);
+        } else {
+          console.log("ClickID failed, using fallback");
+          // fallbacks: keep URL/localStorage consistent
+          const u = new URL(location.href);
+          const fromUrl = u.searchParams.get("clickid");
+          const fromLS = localStorage.getItem("rt_clickid");
+          if (fromUrl && !fromLS) localStorage.setItem("rt_clickid", fromUrl);
+          if (!fromUrl && fromLS) updates.clickid = fromLS;
+        }
+
+        // apply all URL changes once
+        if (Object.keys(updates).length) pushParams(updates);
+      })();
+    </script>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <link rel="stylesheet" href="./css/app.css" />
+
+    <style>
+      .button-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      @media (max-width: 450px) {
+        .button-grid {
+          grid-template-columns: repeat(1, minmax(0, 1fr));
+          gap: 10px;
+        }
+      }
+
+      /* Mobile responsive logo and title layout */
+      .logo-title-container {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: row;
+      }
+
+      /* Keep logo and title side by side on all screen sizes */
+      .logo-title-container .flex {
+        flex-direction: row !important;
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- Sticky Header - Always Visible -->
+    <header class="bg-white shadow-sm pb-0">
+      <div class="mx-auto text-center">
+        <div class="mb-4 bg-[#d1d5dc] rounded-lg p-1 md:p-4">
+          <div
+            class="logo-title-container"
+            style="margin-top: 20px; margin-bottom: 20px"
+          >
+            <div
+              class="flex flex-row items-center justify-center gap-2 md:gap-3 px-2"
+              style="flex-wrap: nowrap; max-width: 100%; overflow: hidden"
+            >
+              <div
+                class="flex-shrink-0 bg-gray-300 rounded-lg flex items-center justify-center"
+                style="
+                  width: clamp(40px, 8vw, 64px);
+                  height: clamp(40px, 8vw, 64px);
+                  min-width: 40px;
+                  min-height: 40px;
+                "
+              >
+                <img
+                  src="./images/new-logo.png"
+                  alt=""
+                  class="w-full h-full object-contain"
+                  style="max-width: 100%; max-height: 100%"
+                />
+              </div>
+              <span
+                class="text-black font-bold title-text flex-shrink min-w-0"
+                style="
+                  font-size: clamp(0.875rem, 3vw, 1.25rem);
+                  line-height: 1.2;
+                  overflow: hidden;
+                  text-overflow: ellipsis;
+                  white-space: nowrap;
+                "
+                id="domain-name"
+              ></span>
+            </div>
+          </div>
+        </div>
+        <div style="margin-bottom: 10px">
+          <h2
+            class="font-bold text-2xl mt-1 max-w-4xl mx-auto pb-2 px-4 md:py-4 md:text-4xl"
+          >
+            Americans on Medicare May Be Eligible For A Healthy Allowance Food
+            Card!
+          </h2>
+        </div>
+        <div class="w-full h-2 border-b border-black"></div>
+      </div>
+    </header>
+
+    <main class="">
+      <!-- Multi-Step Form Container -->
+      <div
+        class="max-w-4xl mx-auto bg-white"
+        style="margin-top: 20px; margin-bottom: 30px"
+      >
+        <div class="p-2 lg:p-8">
+          <!-- Progress Indicator -->
+          <div class="mb-2 lg:mb-8" style="padding: 0 10px">
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex-1" style="width: 100%">
+                <div
+                  class="bg-gray-200 rounded-full overflow-hidden"
+                  style="
+                    height: 8px;
+                    background-color: #e5e7eb;
+                    width: 100%;
+                    position: relative;
+                    border: 1px solid #d1d5db;
+                  "
+                >
+                  <div
+                    id="progress-bar"
+                    class="bg-blue-500 transition-all duration-300 rounded-full"
+                    style="
+                      width: 33.33%;
+                      height: 8px;
+                      background-color: #1e8ff4;
+                      display: block;
+                      position: absolute;
+                      top: 0;
+                      left: 0;
+                    "
+                  ></div>
+                </div>
+              </div>
+            </div>
+            <div class="flex justify-between text-xs text-gray-500 mt-2">
+              <span id="step-indicator" style="font-weight: 600"
+                >Step 1 of 3</span
+              >
+            </div>
+          </div>
+
+          <!-- Step 1: Age Question -->
+          <div id="step1" class="form-step">
+            <h2
+              class="text-3xl font-bold text-gray-800 mb-6 text-center md:text-4xl"
+            >
+              What is your age?
+            </h2>
+            <div class="flex flex-col gap-4 mt-8">
+              <button
+                class="form-button text-white font-bold bg-blue-500 rounded-lg py-4 px-6 hover:bg-blue-600 transition-colors text-xl mx-auto md:text-2xl"
+                type="button"
+                data-form-step="1"
+                data-form-value="below 65"
+                style="
+                  background-color: #1e8ff4;
+                  color: white;
+                  border: none;
+                  display: block;
+                  width: 100%;
+                  max-width: 576px;
+                  max-height: 76px;
+                "
+              >
+                Under 65
+              </button>
+              <button
+                class="form-button text-white font-bold bg-blue-500 rounded-lg py-4 px-6 hover:bg-blue-600 transition-colors text-xl mx-auto md:text-2xl"
+                type="button"
+                data-form-step="1"
+                data-form-value="65 - 70"
+                style="
+                  background-color: #1e8ff4;
+                  color: white;
+                  border: none;
+                  display: block;
+                  width: 100%;
+                  max-width: 576px;
+                  max-height: 76px;
+                "
+              >
+                65 - 70
+              </button>
+              <button
+                class="form-button text-white font-bold bg-blue-500 rounded-lg py-4 px-6 hover:bg-blue-600 transition-colors text-xl mx-auto md:text-2xl"
+                type="button"
+                data-form-step="1"
+                data-form-value="71 - 75"
+                style="
+                  background-color: #1e8ff4;
+                  color: white;
+                  border: none;
+                  display: block;
+                  width: 100%;
+                  max-width: 576px;
+                  max-height: 76px;
+                "
+              >
+                71 - 75
+              </button>
+              <button
+                class="form-button text-white font-bold bg-blue-500 rounded-lg py-4 px-6 hover:bg-blue-600 transition-colors text-xl mx-auto md:text-2xl"
+                type="button"
+                data-form-step="1"
+                data-form-value="76 and older"
+                style="
+                  background-color: #1e8ff4;
+                  color: white;
+                  border: none;
+                  display: block;
+                  width: 100%;
+                  max-width: 576px;
+                  max-height: 76px;
+                "
+              >
+                Over 75
+              </button>
+            </div>
+          </div>
+
+          <!-- Step 2: Medicare Question -->
+          <div id="step2" class="form-step hidden">
+            <h2
+              class="text-3xl font-bold text-gray-800 mb-6 text-center max-w-sm mx-auto md:text-4xl"
+            >
+              Are you on Medicare Part A and Part B?
+            </h2>
+            <div class="flex flex-col gap-4 mt-8 max-w-md mx-auto">
+              <button
+                class="form-button text-white font-bold bg-blue-500 rounded-lg py-4 px-6 hover:bg-blue-600 transition-colors text-xl md:text-2xl"
+                type="button"
+                data-form-step="2"
+                data-form-value="Yes"
+                style="
+                  background-color: #1e8ff4;
+                  color: white;
+                  border: none;
+                  display: block;
+                  width: 100%;
+                  max-width: 576px;
+                  max-height: 76px;
+                "
+              >
+                Yes
+              </button>
+              <button
+                class="form-button text-white font-bold bg-blue-500 rounded-lg py-4 px-6 hover:bg-blue-600 transition-colors text-xl md:text-2xl"
+                type="button"
+                data-form-step="2"
+                data-form-value="No"
+                style="
+                  background-color: #1e8ff4;
+                  color: white;
+                  border: none;
+                  display: block;
+                  width: 100%;
+                  max-width: 576px;
+                  max-height: 76px;
+                "
+              >
+                No
+              </button>
+            </div>
+          </div>
+
+          <!-- Step 3: Congratulations -->
+          <div id="step3" class="form-step hidden pt-4">
+            <div
+              class="text-center mx-auto"
+              style="
+                border: 3px solid #1e8ff4;
+                border-radius: 12px;
+                padding: 2rem;
+                background-color: white;
+                max-width: 600px;
+                box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+              "
+            >
+              <p class="text-2xl text-gray-700 mb-6 font-bold md:text-3xl">
+                <span class="" style="color: #65a30d"
+                  >Great News, You May Be Eligible!</span
+                >
+                Speak with a licensed insurance agent to find out if you
+                qualify.
+              </p>
+              <div class="mb-4">
+                <a
+                  id="phone-number"
+                  href="tel:+18664982822"
+                  onclick="fbq('track', 'Lead');"
+                  class="form-button text-white font-bold bg-blue-500 rounded-lg py-4 px-6 hover:bg-blue-600 transition-colors text-lg mx-auto ttc-button phone-number"
+                  style="
+                    background-color: #1e8ff4 !important;
+                    color: white;
+                    border: none;
+                    display: block;
+                    width: 100%;
+                    max-width: 576px;
+                    max-height: 76px;
+                    text-align: center;
+                    text-decoration: none;
+                    padding: 20px 20px;
+                  "
+                >
+                  <span
+                    style="font-size: 1.5rem"
+                    id="phone_retreaver"
+                    class="text-xl md:text-2xl"
+                  >
+                    +1 (866) 498-2822
+                  </span>
+                </a>
+              </div>
+              <strong class="text-lg text-[#1e8ff4] block">
+                Last chance to get your spot, Call Now!
+              </strong>
+            </div>
+          </div>
+
+          <!-- Disqualification Message -->
+          <div id="disqualified" class="form-step hidden">
+            <div class="text-center">
+              <h2 class="text-2xl md:text-3xl font-bold text-gray-800 mb-4">
+                Sorry
+              </h2>
+              <p class="text-lg text-gray-700">
+                It seems like you don't qualify for this offer.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="bg-gray-100 border-t border-t-1 border-t-gray-200 mt-8">
+      <div
+        class="mx-auto max-w-7xl overflow-hidden px-6 py-8 lg:px-8 text-sm sm:text-md leading-5 sm:leading-6 text-gray-500"
+      >
+        <p style="text-align: center">
+          This site is not a part of the Google website or Google LLC.
+          Additionally, this site is NOT endorsed by Google in any way. ‘Google’
+          is a trademark of Google LLC.
+        </p>
+        <p style="text-align: center; margin-top: 15px">
+          *This website is not affiliated with or endorsed by any government
+          agency. Our mission is to help you make confident, informed choices
+          about your Medicare Advantage plan options. We are an independent
+          educational resource and are not a government agency, nor are we
+          affiliated with or endorsed by the U.S. government or the federal
+          Medicare program. We do not issue or facilitate official government
+          documents or services. Instead, we connect you with licensed insurance
+          agents who can review plan options available in your area. For
+          official Medicare information, please visit the Centers for Medicare &
+          Medicaid Services (CMS).
+        </p>
+        <div
+          class="mx-auto max-w-7xl overflow-hidden px-6 lg:px-8 text-sm sm:text-md leading-5 sm:leading-6 text-gray-500"
+          style="
+            display: flex;
+            justify-content: space-evenly;
+            align-items: center;
+            padding: 15px;
+          "
+        >
+          <p>@2025. All rights Reserved.</p>
+          <p class="text-center text-blue-400">
+            <span>
+              <a href="./privacy.php" target="_blank">Privacy Policy</a> |
+              <a href="./terms.php" target="_blank">Terms &amp; Conditions</a> |
+              <a href="./contact.php" target="_blank">Contact Us</a>
+            </span>
+          </p>
+        </div>
+      </div>
+    </footer>
+
+    <!-- jQuery CDN -->
+    <script src="./js/jquery-3.7.1.min.js"></script>
+    <script src="./js/app.js"></script>
+
+    <script>
+      async function updatePhoneNumber() {
+        try {
+          const response = await fetch("./number.php", {
+            method: "GET",
+            headers: {
+              "Content-Type": "application/json",
+            },
+          });
+
+          if (response.ok) {
+            const data = await response.json();
+
+            if (data.success && data.phone_number) {
+              // Update the anchor tag href
+              const phoneElement = document.getElementById("phone-number");
+              if (phoneElement) {
+                phoneElement.href = "tel:+" + data.phone_number;
+              }
+
+              // Update the visible phone number text inside the span
+              const phoneTextElement =
+                document.getElementById("phone_retreaver");
+              if (phoneTextElement) {
+                phoneTextElement.textContent = data.formatted_number;
+              }
+            }
+          } else {
+            console.error("Failed to fetch phone number:", response.status);
+          }
+        } catch (error) {
+          console.error("Error fetching phone number:", error);
+        }
+      }
+
+      // Call the function when the page loads
+      document.addEventListener("DOMContentLoaded", function () {
+        updatePhoneNumber();
+      });
+    </script>
+
+    <script>
+      (function () {
+        let domainName = window.location.hostname;
+        domainName = domainName.replace(/^www\./, "");
+        domainName = domainName.toUpperCase();
+        const domainElement = document.getElementById("domain-name");
+        if (domainElement) {
+          domainElement.textContent = domainName;
+        }
+      })();
+    </script>
+  </body>
+</html>
